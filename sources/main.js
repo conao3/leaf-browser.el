@@ -1,40 +1,19 @@
-$(document).ready(function() {
-    // $(".dropdown-button").dropdown();
-    // $('.sidenav').sidenav();
-    // $('.collapsible').collapsible();
-    // $('.modal').modal();
-    // $('.tabs').tabs();
-    // $('.tooltipped').tooltip();
-    // $('.scrollspy').scrollSpy();
-    M.AutoInit();
+document.addEventListener("DOMContentLoaded", () => {
+    if (window.M) window.M.AutoInit();
 
-    $('#play-click').on('click', function() {
-        alert("play-click");
-    });
+    const click = document.querySelector("#play-click");
+    if (click) click.addEventListener("click", () => alert("play-click"));
 
-    $('#play-ajax').on('click', function() {
-        $.ajax({
-            type: "POST",
-            url: "/leaf-browser/ajax",
-            data: //"name=John&location=Boston",
-                  {
-                      'userid': 's',
-                      'username': 'a'
-                  }
-        })
-         .done ((data) => {
-             // alert( "Data Saved: " + data );
-         })
-         .always ((data) => {
-             $('#pre-play-ajax').html(data);
-         });
+    const ajax = document.querySelector("#play-ajax");
+    if (ajax) ajax.addEventListener("click", async () => {
+        const output = document.querySelector("#pre-play-ajax");
+        try {
+            const response = await fetch("/leaf-browser/ajax");
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            output.textContent = page.body.textContent.trim();
+        } catch (error) {
+            output.textContent = error.message;
+        }
     });
 });
-
-function formSubmit () {
-    document.forms['form-main'].submit()
-}
-
-function formSubmitWithCopy () {
-    document.forms['form-main'].submit()
-}

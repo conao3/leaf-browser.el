@@ -8,7 +8,7 @@
 
 * Overview
 
-=leaf-browser.el= provides a web-based frontend for Emacs's customize mode. It allows you to browse and configure Emacs customization groups through your web browser, making it easier to explore and modify settings with a familiar interface.
+=leaf-browser.el= provides a web-based frontend for Emacs's customize mode. Browse Custom groups and their current values alongside the leaf declarations from your Emacs init file.
 
 [[https://raw.githubusercontent.com/conao3/files/master/blob/leaf-browser.el/splash.png]]
 
@@ -20,6 +20,8 @@
 - [[https://github.com/conao3/leaf.el][leaf]] 3.5.0 or later
 - [[https://github.com/skeeto/emacs-web-server][simple-httpd]] 1.5.1 or later
 - [[https://github.com/conao3/seml-mode.el][seml-mode]] 1.5.0 or later
+
+On Emacs 27 and 28, use simple-httpd 1.5.1. Newer MELPA builds of simple-httpd require Emacs 29.1 or later.
 
 * Installation
 
@@ -44,15 +46,17 @@ Clone this repository and add it to your load path:
 Start a leaf-browser session:
 
 #+begin_src emacs-lisp
-M-x lbrowser-open
+M-x leaf-browser-open
 #+end_src
 
-This starts a local HTTP server and opens the web interface. You can then access the customization browser through your web browser.
+The command opens the loopback URL in your default browser. Select a group to see its child groups, leaf declarations, and current Custom values. The web view is read-only. Edit your init file or use Emacs Custom to change settings.
+
+Set =leaf-browser-configuration-files= to a list of Lisp files if your declarations live outside your init file. The browser reads these files without evaluating them. Set =httpd-port= before starting to choose a different port.
 
 To stop the session:
 
 #+begin_src emacs-lisp
-M-x lbrowser-close
+M-x leaf-browser-close
 #+end_src
 
 * Configuration
@@ -62,7 +66,7 @@ M-x lbrowser-close
   :ensure t
   :custom
   ;; Enable debug mode to show additional information in the browser
-  (lbrowser-debugp . nil))
+  (leaf-browser-debugp . nil))
 #+end_src
 
 * License
@@ -73,6 +77,5 @@ This project is licensed under the GNU Affero General Public License v3.0. See t
 
 This package includes the following third-party components:
 
-- [[https://github.com/jquery/jquery][jQuery]] - MIT License (Copyright JS Foundation and contributors)
 - [[https://github.com/Dogfalo/materialize][Materialize]] - MIT License (Copyright 2014-2018 Materialize)
 - [[https://github.com/tholman/github-corners][GitHub Corners]] - MIT License (Copyright 2016 Tim Holman)

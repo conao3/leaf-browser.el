@@ -27,7 +27,7 @@ GIT_HOOKS    := pre-commit
 
 ##################################################
 
-.PHONY: all build test clean
+.PHONY: all build lint test check clean
 
 all: git-hook help
 
@@ -42,6 +42,7 @@ help:
 	$(info ========)
 	$(info   - make          # Install git-hook to your local .git folder)
 	$(info   - make test     # Test $(PACKAGE_NAME))
+	$(info   - make check    # Lint and test $(PACKAGE_NAME))
 	$(info )
 	$(info Cleaning)
 	$(info ========)
@@ -61,6 +62,11 @@ build: .keg
 	keg build
 
 ##############################
+
+lint: .keg
+	keg lint
+
+check: lint test
 
 test: build
 	keg exec $(EMACS) --batch -L . -l buttercup -f buttercup-run-discover

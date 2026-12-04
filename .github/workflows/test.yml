@@ -1,5 +1,3 @@
-## test.yml
-
 name: Main workflow
 on:
   push: {branches: [master]}
@@ -11,12 +9,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        emacs_version:
-          - '31.1'
-          - 'snapshot'
+        emacs_version: ['27.1', '28.2', '29.4', '30.2', '31.1', 'snapshot']
         include:
+          - emacs_version: '27.1'
+            legacy_httpd: true
+          - emacs_version: '28.2'
+            legacy_httpd: true
           - emacs_version: 'snapshot'
             allow_failure: true
+    continue-on-error: ${{ matrix.allow_failure == true }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0
@@ -27,11 +28,14 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/conao3/keg.el "$HOME/.keg"
           echo "$HOME/.keg/bin" >> "$GITHUB_PATH"
-      
-      - name: Run tests
-        if: matrix.allow_failure != true
-        run: 'make test'
-      
-      - name: Run tests (allow failure)
-        if: matrix.allow_failure == true
-        run: 'make test || true'
+      - name: Install simple-httpd 1.5.1 on Emacs 27 and 28
+        if: matrix.legacy_httpd
+        run: |
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/skeeto/emacs-web-server/074823b32f2a3ad6b8c3dbdef32864812cfb0ee2/simple-httpd.el \
+            --output "$RUNNER_TEMP/simple-httpd.el"
+          emacs -Q --batch \
+            --eval '(setq package-user-dir (expand-file-name (format ".keg/%s/elpa" emacs-version)))' \
+            --eval '(package-install-file (expand-file-name "simple-httpd.el" (getenv "RUNNER_TEMP")))'
+      - name: Run checks
+        run: make check

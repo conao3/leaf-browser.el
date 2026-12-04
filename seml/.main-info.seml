@@ -1,4 +1,4 @@
-`(,@(progn (push path callstack) nil)
+`(,@(progn (push ".main-info.seml" callstack) nil)
   ,@(progn (push '(:id introduction :disp "Introduction") toc)
            (push '(:id custom-types :disp "Customization Types") toc)
            (push '(:id simple-types :disp "Simple Types") toc)

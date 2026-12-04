@@ -1,4 +1,4 @@
-`(,@(progn (push path callstack) nil)
+`(,@(progn (push ".main.seml" callstack) nil)
   (main nil
     ,@(seml-import ".github-corner.seml")
     (div ((class . "container"))

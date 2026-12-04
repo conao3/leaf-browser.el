@@ -204,9 +204,21 @@ pre {
     font-size: 12px;
     color: rgb(215, 218, 224);
     background-color: rgb(33, 37, 43);
-    overflow: scroll;
+    overflow: auto;
     padding: 15px;
     line-height: 1.45;
+}
+
+#current-leaf pre,
+#custom-variables pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.table-of-contents a,
+.table-of-contents a.active,
+.table-of-contents a:hover {
+    color: rgb(185, 193, 205);
 }
 
 pre > pre {

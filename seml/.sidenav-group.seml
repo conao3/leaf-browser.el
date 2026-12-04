@@ -1,21 +1,16 @@
-`(,@(let ((group-elms (mapcan (lambda (elm)
-                                (let ((sym  (car elm))
-                                      (type (cadr elm)))
-                                  (when (eq type 'custom-group)
-                                    `(,elm))))
-                              (get (intern (if homep "emacs" lastarg-str))
-                                   'custom-group))))
-      (if group-elms
-          (mapcar
-           (lambda (elm)
-             (let ((sym  (car  elm))
-                   (type (cadr elm)))
-               `(li nil
-                  (a ((href  . ,(seml-expand-url
-                                 (concat (when homep "group/") (symbol-name sym)) url)))
-                    ,(symbol-name sym)))))
-           (sort group-elms '(lambda (a b)
-                               (string< (symbol-name (car a))
-                                        (symbol-name (car b))))))
-        `((li nil
-            (a nil "No Child Groups..."))))))
+(let* ((group (if homep 'emacs lastarg-sym))
+       (children (delq nil (mapcar (lambda (entry)
+                                    (when (eq (cadr entry) 'custom-group)
+                                      (car entry)))
+                                  (get group 'custom-group)))))
+  (when homep
+    (setq children (delete-dups (append children (mapcar #'cadr leaf-browser--forms)))))
+  (if children
+      (mapcar
+       (lambda (child)
+         (let ((name (symbol-name child)))
+           `(li nil
+              (a ((href . ,(concat root-url "/group/" (url-hexify-string name))))
+                ,(xml-escape-string name)))))
+       (sort children (lambda (a b) (string< (symbol-name a) (symbol-name b)))))
+    '((li nil (a nil "No child groups")))))

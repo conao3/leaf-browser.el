@@ -1,68 +1,24 @@
-(let* ((root-url        "/leaf-browser") ;; "/seml-mode/live-refresh")
-       (seml-import-dir (expand-file-name "seml/" lbrowser-root-dir))
-
-       (url             httpd-path)
-       (split-path      httpd-split-path)
-       (query           httpd-query)
-
-       (args            (cddr split-path))
-       (lastarg-inx     1)
-       (lastarg-str     (progn
-                          (while (string= "" (car (last split-path lastarg-inx)))
-                            (incf lastarg-inx))
-                          (car (last split-path lastarg-inx))))
-       (lastarg-sym     (intern lastarg-str))
-
-       (debugp)
+(let* ((root-url "/leaf-browser")
+       (seml-import-dir (expand-file-name "seml/" leaf-browser-root-dir))
+       (split-path httpd-split-path)
+       (lastarg-sym leaf-browser--group)
+       (lastarg-str (and lastarg-sym (symbol-name lastarg-sym)))
+       (debugp (and leaf-browser-debugp (not (assoc "release" httpd-query))))
        (toc) (callstack '("home.seml"))
-       (homep) (groupp) (loadpathp) (infop) (ajaxp) (playgroundp) (undefinedp))
-
-  ;; url-encode: (url-hexify-string str)
-  ;; url-decode: (httpd-unhex str)
-
-  (progn
-    "initialize variables"
-    (pcase type
-      ((or "" 'nil) (setq homep t))
-      ("group"      (setq groupp t))
-      ("info"       (setq infop t))
-      ("loadpath"   (setq loadpathp t))
-      ("ajax"       (setq ajaxp t))
-      ("playground" (setq playgroundp t))
-      (_            (setq undefinedp t)))
-
-    (when (and (not (assoc "release" httpd-query))
-               lbrowser-debugp)
-      (setq debugp t))
-
-    (when (or homep groupp)
-      (let ((group-sym (if homep 'emacs lastarg-sym)))
-        (unless (memq group-sym lbrowser-loaded-custom-group)
-          (push group-sym lbrowser-loaded-custom-group)
-          (with-temp-buffer
-            (custom-buffer-create-internal
-             `((,group-sym custom-group))))))))
-
-  (eval
-   `(let* ,(if (<= 2 (- (length split-path)
-                        (- lastarg-inx 1)))
-               (mapcar (lambda (n)
-                         `(,(intern (format "arglast%s" n))
-                           ,(httpd-unhex
-                             (car (last split-path (+ n lastarg-inx))))))
-                       (number-sequence 0 (- (length split-path)
-                                             (- lastarg-inx 1)
-                                             2)))
-             nil)
-      (cond
-       (ajaxp
-        `(top nil
-           ,@(seml-import ".component.seml")))
-       (t
-        `(html nil
-           ,@(seml-import ".head.seml")
-           (body nil
-             ,@(seml-import ".header.seml")
-             ,@(seml-import ".main.seml")
-             ,@(seml-import ".footer.seml")
-             ,@(seml-import ".script.seml"))))))))
+       (homep (eq leaf-browser--route 'home))
+       (groupp (eq leaf-browser--route 'group))
+       (infop (eq leaf-browser--route 'info))
+       (loadpathp (eq leaf-browser--route 'loadpath))
+       (playgroundp (eq leaf-browser--route 'playground))
+       (ajaxp (eq leaf-browser--route 'ajax)))
+  (when (or homep groupp)
+    (custom-load-symbol (if homep 'emacs lastarg-sym)))
+  (if ajaxp
+      '(p nil "HTTP request received.")
+    `(html nil
+       ,@(seml-import ".head.seml")
+       (body nil
+         ,@(seml-import ".header.seml")
+         ,@(seml-import ".main.seml")
+         ,@(seml-import ".footer.seml")
+         ,@(seml-import ".script.seml")))))
