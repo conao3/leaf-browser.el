@@ -33,7 +33,7 @@ jobs:
         if: matrix.legacy_httpd
         run: |
           curl --fail --silent --show-error --location \
-            https://raw.githubusercontent.com/skeeto/emacs-web-server/074823b32f2a3ad6b8c3dbdef32864812cfb0ee2/simple-httpd.el \
+            https://raw.githubusercontent.com/skeeto/emacs-web-server/a5eb49a6567e33586fba15dd649d63ca6e964314/simple-httpd.el \
             --output "$RUNNER_TEMP/simple-httpd.el"
           emacs -Q --batch \
             --eval '(setq package-user-dir (expand-file-name (format ".keg/%s/elpa" emacs-version)))' \
