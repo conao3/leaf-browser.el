@@ -123,6 +123,27 @@ evaluation, so their declarations need not have been loaded."
           ((file-error invalid-read-syntax end-of-file) nil))))
     (nreverse forms)))
 
+(defvar leaf-browser--seml-escapes-text 'unknown
+  "Cached result of whether the loaded `seml-mode' escapes text nodes.")
+
+(defun leaf-browser--seml-escapes-text-p ()
+  "Return non-nil when the loaded `seml-mode' escapes text and attributes."
+  (when (eq leaf-browser--seml-escapes-text 'unknown)
+    (let ((rendered (condition-case nil
+                        (if (fboundp 'seml-encode-sexp-from-seml)
+                            (seml-encode-sexp-from-seml '(p nil "<"))
+                          (seml-decode-seml-from-sexp '(p nil "<")))
+                      (error ""))))
+      (setq leaf-browser--seml-escapes-text
+            (and (stringp rendered) (string-match-p "&lt;" rendered) t))))
+  leaf-browser--seml-escapes-text)
+
+(defun leaf-browser--escape-text (text)
+  "Escape TEXT unless `seml-mode' already escapes string nodes and attributes."
+  (if (leaf-browser--seml-escapes-text-p)
+      text
+    (xml-escape-string text)))
+
 (defun leaf-browser--render (path query request route group)
   "Render PATH with QUERY and REQUEST for ROUTE and Custom GROUP."
   (let ((file (expand-file-name "seml/home.seml" leaf-browser-root-dir))

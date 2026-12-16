@@ -13,7 +13,7 @@
          (let ((name (symbol-name child)))
            `(li nil
               (a ((href . ,(concat root-url "/group/" (url-hexify-string name))))
-                ,(xml-escape-string name)))))
+                ,(leaf-browser--escape-text name)))))
        (sort children (lambda (a b) (string< (symbol-name a) (symbol-name b)))))
     (if (string-empty-p group-filter)
         '((li nil "No child groups."))

@@ -5,7 +5,7 @@
     (title nil ,(concat "leaf-browser.el - "
                         (cond
                          (homep       "home")
-                         (groupp      (xml-escape-string lastarg-str))
+                         (groupp      (leaf-browser--escape-text lastarg-str))
                          (loadpathp   "loadpath")
                          (infop       "info")
                          (ajaxp       "ajax")

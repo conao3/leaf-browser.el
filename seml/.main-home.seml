@@ -7,7 +7,7 @@
         (label ((for . "group-filter")) "Filter groups by name")
         (div nil
           (input ((type . "search") (name . "q") (id . "group-filter")
-                  (value . ,(xml-escape-string group-filter))))
+                  (value . ,(leaf-browser--escape-text group-filter))))
           (button ((type . "submit")) "Filter")
           ,@(unless (string-empty-p group-filter)
               `((a ((href . ,root-url)) "Clear filter"))))))))

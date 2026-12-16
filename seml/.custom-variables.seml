@@ -9,19 +9,19 @@
       (mapcar
        (lambda (sym)
          `(div ((class . "row"))
-            (h5 nil ,(xml-escape-string (symbol-name sym)))
+            (h5 nil ,(leaf-browser--escape-text (symbol-name sym)))
             ,@(let ((doc (get sym 'variable-documentation)))
                 (when (stringp doc)
                   `((p ((class . "caption"))
-                      ,(xml-escape-string (car (split-string doc "\n")))))))
+                      ,(leaf-browser--escape-text (car (split-string doc "\n")))))))
             (pre nil ,(if (boundp sym)
                           (let ((print-circle t)
                                 (print-length 20)
                                 (print-level 8))
-                            (xml-escape-string (prin1-to-string (symbol-value sym))))
+                            (leaf-browser--escape-text (prin1-to-string (symbol-value sym))))
                         "Unbound"))
             ,@(when debugp
-                `((p nil ,(xml-escape-string
+                `((p nil ,(leaf-browser--escape-text
                            (format "Type: %S" (get sym 'custom-type))))))))
        (sort variables (lambda (a b) (string< (symbol-name a) (symbol-name b)))))
     '((p nil "No custom variables in this group."))))

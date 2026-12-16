@@ -3,6 +3,6 @@
   (h2 ((id . "introduction")) "Load path")
   (ul ((class . "collection"))
     ,@(mapcar (lambda (path)
-                `(li nil (code nil ,(xml-escape-string
+                `(li nil (code nil ,(leaf-browser--escape-text
                                      (abbreviate-file-name (or path default-directory))))))
               load-path)))

@@ -9,5 +9,5 @@
             `((div ((class . "nav-content"))
                 (a ((href . ,root-url) (class . "breadcrumb")) "Groups")
                 (span ((class . "breadcrumb"))
-                  ,(xml-escape-string lastarg-str)))))))
+                  ,(leaf-browser--escape-text lastarg-str)))))))
     ,@(seml-import ".sidenav.seml")))

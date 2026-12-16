@@ -1,5 +1,5 @@
 `(,@(progn (push ".debug.seml" callstack) nil)
-  (pre nil ,(xml-escape-string
+  (pre nil ,(leaf-browser--escape-text
              (pp-to-string
               (list :route leaf-browser--route
                     :group leaf-browser--group
