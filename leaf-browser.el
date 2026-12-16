@@ -210,10 +210,12 @@ BODY is an octet string (encode Unicode before passing it here)."
     "X-Content-Type-Options: nosniff\r\n"
     "Referrer-Policy: no-referrer\r\n"
     (format "Content-Security-Policy: %s\r\n" leaf-browser--content-policy)
+    "Connection: close\r\n"
     (when (= status 405) "Allow: GET, HEAD\r\n")
     "\r\n"))
   (unless (equal (caar request) "HEAD")
-    (process-send-string proc body)))
+    (process-send-string proc body))
+  (process-send-eof proc))
 
 (defun leaf-browser--send-error (proc request status)
   "Send a generic error to PROC for the given REQUEST and STATUS."
