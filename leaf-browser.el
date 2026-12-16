@@ -130,9 +130,8 @@ evaluation, so their declarations need not have been loaded."
   "Return non-nil when the loaded `seml-mode' escapes text and attributes."
   (when (eq leaf-browser--seml-escapes-text 'unknown)
     (let ((rendered (condition-case nil
-                        (if (fboundp 'seml-encode-sexp-from-seml)
-                            (seml-encode-sexp-from-seml '(p nil "<"))
-                          (seml-decode-seml-from-sexp '(p nil "<")))
+                        (when (fboundp 'seml-encode-sexp-from-seml)
+                          (seml-encode-sexp-from-seml '(p nil "<")))
                       (error ""))))
       (setq leaf-browser--seml-escapes-text
             (and (stringp rendered) (string-match-p "&lt;" rendered) t))))
