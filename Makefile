@@ -69,7 +69,7 @@ lint: .keg
 check: lint test
 
 test: build
-	keg exec $(EMACS) --batch -L . -l buttercup -f buttercup-run-discover
+	keg exec $(EMACS) --batch -L . -l tests/leaf-browser-test.el -f ert-run-tests-batch-and-exit
 
 clean:
 	keg clean

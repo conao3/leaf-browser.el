@@ -1,11 +1,13 @@
 (let* ((root-url "/leaf-browser")
        (seml-import-dir (expand-file-name "seml/" leaf-browser-root-dir))
-       (split-path httpd-split-path)
        (lastarg-sym leaf-browser--group)
        (lastarg-str (and lastarg-sym (symbol-name lastarg-sym)))
        (debugp (and leaf-browser-debugp (not (assoc "release" httpd-query))))
        (toc) (callstack '("home.seml"))
        (homep (eq leaf-browser--route 'home))
+       (group-filter (if homep
+                         (string-trim (or (cadr (assoc "q" httpd-query)) ""))
+                       ""))
        (groupp (eq leaf-browser--route 'group))
        (infop (eq leaf-browser--route 'info))
        (loadpathp (eq leaf-browser--route 'loadpath))
@@ -15,7 +17,7 @@
     (custom-load-symbol (if homep 'emacs lastarg-sym)))
   (if ajaxp
       '(p nil "HTTP request received.")
-    `(html nil
+    `(html ((lang . "en"))
        ,@(seml-import ".head.seml")
        (body nil
          ,@(seml-import ".header.seml")

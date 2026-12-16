@@ -1,13 +1,6 @@
-`((a ("#play-click.btn.waves-effect.waves-light.tooltipped"
-      (data-position . "bottom")
-      (data-tooltip . "tooltip")) "Show alert")
-  (a ((id . "play-ajax") (class . "waves-effect waves-light btn")) "Send HTTP request")
-
-  (pre ("#pre-play-ajax.tooltipped"
-        (data-position . "left")
-        (data-tooltip . "tooltip")))
-  (label (".tooltipped"
-            (data-position . "left")
-            (data-tooltip . "tooltip"))
+`((button ((id . "play-click") (type . "button")) "Show alert")
+  (button ((id . "play-ajax") (type . "button")) "Send HTTP request")
+  (pre ((id . "pre-play-ajax") (role . "status")))
+  (label nil
     (input ((type . "checkbox")))
-    (span nil "check")))
+    (span nil "Check box")))

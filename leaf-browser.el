@@ -1,4 +1,4 @@
-;;; leaf-browser.el --- Web frontend of custom-mode  -*- lexical-binding: t; -*-
+;;; leaf-browser.el --- Web frontend for Customize  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2019  Naoya Yamashita
 
@@ -10,16 +10,16 @@
 ;; Package-Requires: ((emacs "27.1") (leaf "3.5.0") (simple-httpd "1.5.1") (seml-mode "1.5.0"))
 
 ;; This program is free software: you can redistribute it and/or modify
-;; it under the terms of the GNU Affero General Public License as
+;; it under the terms of the GNU General Public License as
 ;; published by the Free Software Foundation, either version 3 of the
 ;; License, or (at your option) any later version.
 
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-;; See the GNU Affero General Public License for more details.
+;; See the GNU General Public License for more details.
 
-;; You should have received a copy of the GNU Affero General Public License
+;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 ;;; Commentary:
@@ -32,12 +32,14 @@
 (require 'browse-url)
 (require 'cl-lib)
 (require 'custom)
+(require 'json)
 (require 'leaf)
 (require 'lisp-mode)
 (require 'pp)
 (require 'simple-httpd)
 (require 'seml-mode)
 (require 'subr-x)
+(require 'url-util)
 (require 'xml)
 
 (declare-function seml-decode-seml-from-file "seml-mode" (file &optional doctype))
@@ -93,6 +95,12 @@ evaluation, so their declarations need not have been loaded."
 (defvar leaf-browser--forms nil
   "Leaf declarations available to the current template rendering.")
 
+(defconst leaf-browser--content-policy
+  (concat "default-src 'none'; script-src 'self'; style-src 'self'; "
+          "img-src 'self'; connect-src 'self'; base-uri 'none'; "
+          "frame-ancestors 'none'; form-action 'self'")
+  "Content Security Policy for the local browser.")
+
 (defun leaf-browser--leaf-forms ()
   "Read leaf declarations from the configured Lisp files in source order."
   (let (forms)
@@ -144,24 +152,32 @@ evaluation, so their declarations need not have been loaded."
               (eq leaf-browser--server (get-process "httpd"))))
     404)
    ((not (member (caar request) '("GET" "HEAD"))) 405)
-   ((let* ((port (process-contact leaf-browser--server :service))
+   (t
+    (let* ((port (process-contact leaf-browser--server :service))
            (hosts (list (format "127.0.0.1:%s" port)
-                        (format "localhost:%s" port))))
+                        (format "localhost:%s" port)))
+           (headers (cl-remove-if-not
+                     (lambda (entry) (string-equal (downcase (car entry)) "host"))
+                     (cdr request))))
       (when (equal port 80)
         (setq hosts (append hosts '("127.0.0.1" "localhost"))))
-      (not (member (cadr (assoc "Host" request)) hosts)))
-    403)))
+      (cond
+       ((/= (length headers) 1) 400)
+       ((not (member (downcase (string-trim (cadar headers))) hosts)) 403))))))
 
 (defun leaf-browser--page (path)
-  "Return the route and group for PATH, or nil for an unknown page."
-  (let ((parts (split-string (string-remove-suffix "/" path) "/")))
+  "Return the route and group for decoded PATH, or nil if not found."
+  (let ((path (string-remove-suffix "/" path)))
     (cond
-     ((equal parts '("" "leaf-browser")) '(home))
-     ((and (= (length parts) 3)
-           (member (nth 2 parts) '("info" "loadpath" "playground" "ajax")))
-      (list (intern (nth 2 parts))))
-     ((and (= (length parts) 4) (equal (nth 2 parts) "group"))
-      (let ((group (intern-soft (nth 3 parts))))
+     ((equal path "/leaf-browser") '(home))
+     ((equal path "/leaf-browser/ajax/status") '(status))
+     ((equal path "/leaf-browser/info") '(info))
+     ((equal path "/leaf-browser/loadpath") '(loadpath))
+     ((equal path "/leaf-browser/playground") '(playground))
+     ((equal path "/leaf-browser/ajax") '(ajax))
+     ((string-prefix-p "/leaf-browser/group/" path)
+      (let* ((name (string-remove-prefix "/leaf-browser/group/" path))
+             (group (intern-soft name)))
         (when (and group
                    (or (get group 'custom-group)
                        (get group 'group-documentation)
@@ -169,35 +185,91 @@ evaluation, so their declarations need not have been loaded."
                        (cl-find group leaf-browser--forms :key #'cadr)))
           (list 'group group)))))))
 
+(defun leaf-browser--filter-groups (groups query)
+  "Return GROUPS whose names contain QUERY, ignoring case."
+  (if (string-empty-p query)
+      groups
+    (let ((needle (regexp-quote (downcase query)))
+          (case-fold-search nil))
+      (cl-remove-if-not (lambda (group)
+                          (string-match-p needle (downcase (symbol-name group))))
+                        groups))))
+
+(defun leaf-browser--send (proc request status mime body)
+  "Send STATUS and MIME for BODY to PROC, honoring HEAD in REQUEST.
+BODY is an octet string (encode Unicode before passing it here)."
+  ;; simple-httpd sends every buffer body even for HEAD.  Write the
+  ;; response here so both methods advertise the same byte length.
+  (process-send-string
+   proc
+   (concat
+    (format "HTTP/1.1 %d %s\r\n" status (cdr (assq status httpd-status-codes)))
+    (format "Date: %s\r\n" (httpd-date-string))
+    (format "Content-Type: %s\r\nContent-Length: %d\r\n" mime (length body))
+    "Cache-Control: no-store\r\n"
+    "X-Content-Type-Options: nosniff\r\n"
+    "Referrer-Policy: no-referrer\r\n"
+    (format "Content-Security-Policy: %s\r\n" leaf-browser--content-policy)
+    (when (= status 405) "Allow: GET, HEAD\r\n")
+    "\r\n"))
+  (unless (equal (caar request) "HEAD")
+    (process-send-string proc body)))
+
+(defun leaf-browser--send-error (proc request status)
+  "Send a generic error to PROC for the given REQUEST and STATUS."
+  (leaf-browser--send proc request status "text/plain; charset=utf-8"
+                      (concat (cdr (assq status httpd-status-codes)) "\n")))
+
 (defun leaf-browser--serve-page (proc path query request)
   "Send a leaf-browser page to PROC for PATH, QUERY and REQUEST."
   (let ((status (leaf-browser--request-error request)))
-    (if status
-        (httpd-error proc status)
-      (let* ((leaf-browser--forms (leaf-browser--leaf-forms))
+    (cond
+     (status (leaf-browser--send-error proc request status))
+     ((eq (car (leaf-browser--page path)) 'status)
+      (leaf-browser--send
+       proc request 200 "application/json; charset=utf-8"
+       (encode-coding-string
+        (json-serialize '((status . "ok") (message . "HTTP request received.")))
+        'utf-8)))
+     (t
+      (let* ((leaf-browser--forms
+              (when (or (member path '("/leaf-browser" "/leaf-browser/"))
+                        (string-prefix-p "/leaf-browser/group/" path))
+                (leaf-browser--leaf-forms)))
              (page (leaf-browser--page path)))
         (if (not page)
-            (httpd-error proc 404)
+            (leaf-browser--send-error proc request 404)
           (setq leaf-browser-httpd-query query)
-          (with-temp-buffer
-            (insert (leaf-browser--render path query request (car page) (cadr page)))
-            (httpd-send-header proc "text/html; charset=utf-8" 200
-                               :Cache-Control "no-store"
-                               :X-Content-Type-Options "nosniff")))))))
+          (let ((html (condition-case nil
+                          (leaf-browser--render path query request (car page) (cadr page))
+                        (error nil))))
+            (if html
+                (leaf-browser--send proc request 200 "text/html; charset=utf-8"
+                                    (encode-coding-string html 'utf-8))
+              (leaf-browser--send-error proc request 500)))))))))
+
+(defconst leaf-browser--assets
+  '(("main.css" . "text/css; charset=utf-8")
+    ("main.js" . "text/javascript; charset=utf-8")
+    ("splash.svg" . "image/svg+xml"))
+  "Allowlisted static file names and their response types.")
 
 (defun leaf-browser--serve-asset (proc path _query request)
   "Send the static asset at PATH to PROC for REQUEST."
-  (let ((status (leaf-browser--request-error request))
-        (name (string-remove-prefix "/leaf-browser/sources/" path)))
+  (let* ((status (leaf-browser--request-error request))
+         (name (string-remove-prefix "/leaf-browser/sources/" path))
+         (mime (cdr (assoc name leaf-browser--assets))))
     (cond
-     (status (httpd-error proc status))
-     ((not (member name '("main.css" "main.js" "splash.svg")))
-      (httpd-error proc 404))
+     (status (leaf-browser--send-error proc request status))
+     ((not mime) (leaf-browser--send-error proc request 404))
      (t
       (let ((asset (expand-file-name (concat "sources/" name) leaf-browser-root-dir)))
-        (if (file-readable-p asset)
-            (httpd-send-file proc asset request)
-          (httpd-error proc 404)))))))
+        (if (and (file-regular-p asset) (file-readable-p asset))
+            (with-temp-buffer
+              (set-buffer-multibyte nil)
+              (insert-file-contents-literally asset)
+              (leaf-browser--send proc request 200 mime (buffer-string)))
+          (leaf-browser--send-error proc request 404)))))))
 
 ;;;###autoload
 (defun leaf-browser-open ()

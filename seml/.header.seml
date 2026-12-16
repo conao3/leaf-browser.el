@@ -4,10 +4,7 @@
       (div ((class . "container"))
         (div ((class . "nav-wrapper"))
           (span ((class . "brand-logo"))
-            (a ((href . ,root-url)) "leaf-browser.el"))
-          (a ((class . "top-nav sidenav-trigger full hide-on-large-only")
-              (href . "#") (data-target . "sidenav") (aria-label . "Open groups"))
-            (i ((class . "material-icons")) "menu")))
+            (a ((href . ,root-url)) "leaf-browser.el")))
         ,@(when groupp
             `((div ((class . "nav-content"))
                 (a ((href . ,root-url) (class . "breadcrumb")) "Groups")

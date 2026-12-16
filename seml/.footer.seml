@@ -10,4 +10,4 @@
       (div ((class . "container"))
         "© 2019 Naoya Yamashita (@conao3) All rights reserved."
         (div ((class . "right"))
-          (strong nil "AGPLv3"))))))
+          (strong nil "GPL-3.0-or-later"))))))

@@ -5,6 +5,8 @@
                                   (get group 'custom-group)))))
   (when homep
     (setq children (delete-dups (append children (mapcar #'cadr leaf-browser--forms)))))
+  (when homep
+    (setq children (leaf-browser--filter-groups children group-filter)))
   (if children
       (mapcar
        (lambda (child)
@@ -13,4 +15,6 @@
               (a ((href . ,(concat root-url "/group/" (url-hexify-string name))))
                 ,(xml-escape-string name)))))
        (sort children (lambda (a b) (string< (symbol-name a) (symbol-name b)))))
-    '((li nil (a nil "No child groups")))))
+    (if (string-empty-p group-filter)
+        '((li nil "No child groups."))
+      '((li nil "No matching groups.")))))

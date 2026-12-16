@@ -1,10 +1,8 @@
 `(,@(progn (push ".main-loadpath.seml" callstack) nil)
   ,@(progn (push '(:id introduction :disp "Introduction") toc) nil)
-  (h5 ((class . "header")) ,(format "List of loadpath"))
-  (div ((class . "collection"))
+  (h2 ((id . "introduction")) "Load path")
+  (ul ((class . "collection"))
     ,@(mapcar (lambda (path)
-                `(a ((class . "collection-item")
-                     (href . ,(concat "?targetpath="
-                                      (url-hexify-string path))))
-                   ,(abbreviate-file-name path)))
+                `(li nil (code nil ,(xml-escape-string
+                                     (abbreviate-file-name (or path default-directory))))))
               load-path)))

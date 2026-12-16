@@ -49,9 +49,15 @@ Start a leaf-browser session:
 M-x leaf-browser-open
 #+end_src
 
-The command opens the loopback URL in your default browser. Select a group to see its child groups, leaf declarations, and current Custom values. The web view is read-only. Edit your init file or use Emacs Custom to change settings.
+The command opens the loopback URL in your default browser. Use *Filter groups by name* on the home page to narrow the sidebar to names containing the search text, regardless of case. Select a group to see its child groups, leaf declarations, and current Custom values.
 
-Set =leaf-browser-configuration-files= to a list of Lisp files if your declarations live outside your init file. The browser reads these files without evaluating them. Set =httpd-port= before starting to choose a different port.
+Navigation and filtering work without JavaScript. Styles, scripts, and artwork are served locally, with no external fonts or CDN requests. External links are only followed if you choose to open them.
+
+The web view is read-only. Edit your init file or use Emacs Custom to change settings. The browser can display private configuration and values, so don't forward the listener or share screenshots that contain secrets.
+
+Set =leaf-browser-configuration-files= to a list of Lisp files if your declarations live outside your init file. The browser reads these files without evaluating them. Emacs may still load registered Custom definitions to populate a requested group.
+
+Set =httpd-port= before starting to choose a different port. If simple-httpd is already running on IPv4 loopback, leaf-browser uses that listener and leaves it running when you close the browser session.
 
 To stop the session:
 
@@ -69,13 +75,23 @@ M-x leaf-browser-close
   (leaf-browser-debugp . nil))
 #+end_src
 
+* Development
+
+Run =make check= with Keg for the same lint and test targets as CI. If the runtime packages are already installed, run the built-in ERT suite without refreshing any archives:
+
+#+begin_src sh
+emacs -Q --batch --eval '(package-initialize)' -L . \
+  -l tests/leaf-browser-test.el -f ert-run-tests-batch-and-exit
+#+end_src
+
+The HTTP tests launch an isolated listener on a temporary loopback port. They use fixture data instead of reading your init file.
+
 * License
 
-This project is licensed under the GNU Affero General Public License v3.0. See the [[file:LICENSE][LICENSE]] file for details.
+This project is licensed under the GNU General Public License v3.0 or later. See [[file:LICENSE][LICENSE]] for details.
 
 ** Third-Party Licenses
 
 This package includes the following third-party components:
 
-- [[https://github.com/Dogfalo/materialize][Materialize]] - MIT License (Copyright 2014-2018 Materialize)
 - [[https://github.com/tholman/github-corners][GitHub Corners]] - MIT License (Copyright 2016 Tim Holman)
