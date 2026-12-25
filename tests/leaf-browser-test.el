@@ -154,6 +154,32 @@ HEADERS is an optional function of the server port returning header lines."
               (should (leaf-browser-test--contains "/leaf-browser/group/leaf-browser-test-display" group))))
         (delete-file file)))))
 
+(ert-deftest leaf-browser-test-encoded-group-routes ()
+  (leaf-browser-test--with-session
+    (let* ((file (make-temp-file "leaf-browser-test" nil ".el"))
+           (leaf-browser-configuration-files (list file)))
+      (unwind-protect
+          (progn
+            (with-temp-file file
+              (insert "(leaf dired+ :doc \"Plus <group>\")\n"
+                      "(leaf 樹木 :doc \"UTF-8 <group>\")\n"))
+            (leaf-browser-open)
+            (let* ((home (decode-coding-string
+                          (leaf-browser-test--request "/leaf-browser") 'utf-8))
+                   (plus-path (concat "/leaf-browser/group/" (url-hexify-string "dired+")))
+                   (utf8-path (concat "/leaf-browser/group/" (url-hexify-string "樹木")))
+                   (plus (decode-coding-string
+                          (leaf-browser-test--request plus-path) 'utf-8))
+                   (utf8 (decode-coding-string
+                          (leaf-browser-test--request utf8-path) 'utf-8)))
+              (should (leaf-browser-test--contains plus-path home))
+              (should (leaf-browser-test--contains utf8-path home))
+              (should (string-prefix-p "HTTP/1.1 200" plus))
+              (should (leaf-browser-test--contains "Plus &lt;group&gt;" plus))
+              (should (string-prefix-p "HTTP/1.1 200" utf8))
+              (should (leaf-browser-test--contains "UTF-8 &lt;group&gt;" utf8))))
+        (delete-file file)))))
+
 (ert-deftest leaf-browser-test-groups-filter-as-literal-text ()
   (should (equal (leaf-browser--filter-groups '(apple Red.Apple cherries) "red.")
                  '(Red.Apple)))

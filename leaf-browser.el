@@ -186,7 +186,7 @@ evaluation, so their declarations need not have been loaded."
        ((not (member (downcase (string-trim (cadar headers))) hosts)) 403))))))
 
 (defun leaf-browser--page (path)
-  "Return the route and group for decoded PATH, or nil if not found."
+  "Return the route and group for request PATH, or nil if not found."
   (let ((path (string-remove-suffix "/" path)))
     (cond
      ((equal path "/leaf-browser") '(home))
@@ -196,7 +196,10 @@ evaluation, so their declarations need not have been loaded."
      ((equal path "/leaf-browser/playground") '(playground))
      ((equal path "/leaf-browser/ajax") '(ajax))
      ((string-prefix-p "/leaf-browser/group/" path)
-      (let* ((name (string-remove-prefix "/leaf-browser/group/" path))
+      (let* ((name (decode-coding-string
+                    (url-unhex-string
+                     (string-remove-prefix "/leaf-browser/group/" path))
+                    'utf-8))
              (group (intern-soft name)))
         (when (and group
                    (or (get group 'custom-group)
