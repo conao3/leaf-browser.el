@@ -1,0 +1,87 @@
+{
+  "base": "05f536e9920d9ec8d536446feaec3ab2a7231ee4",
+  "environment": "Codex Cloud Debian 13 amd64, Emacs 30.1 -Q --batch, source load",
+  "dependencies": {
+    "leaf.el": "23eaa32a8cba7e77679d5162ae3d40fd1bf7f19f",
+    "seml-mode.el": "84363198ce18104948ee3dacc7480718f68f50f9",
+    "emacs-web-server": "f3bf2c85149a316f6f806198ba1f560a04031b87"
+  },
+  "command": "bash ../deps/emacs -l tests/leaf-browser-test.el -f ert-run-tests-batch-and-exit",
+  "wrapper": [
+    "d=/workspace/deps",
+    "export LD_LIBRARY_PATH=$d/usr/lib/x86_64-linux-gnu",
+    "export EMACSDATA=$d/usr/share/emacs/30.1/etc",
+    "export EMACSDOC=$EMACSDATA",
+    "export EMACSPATH=$d/usr/libexec/emacs/30.1/x86_64-linux-gnu",
+    "export EMACSLOADPATH=$d/usr/share/emacs/30.1/lisp",
+    "exec \"$d/usr/bin/emacs-nox\" --dump-file=\"$EMACSPATH\"/emacs-f49efe131b3c0776eda014a1a7ad9a8c82821f35d48fc39d64fad84596d6002b.pdmp -Q --batch -L \"$d/leaf.el\" -L \"$d/seml-mode.el\" -L \"$d/emacs-web-server\" -L . \"$@\""
+  ],
+  "make_test_exit": 2,
+  "make_test_error": "keg unavailable",
+  "runs": [
+    {
+      "wall_seconds": 1.940258,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.99272,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.942189,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.975589,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.979255,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.834546,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.862038,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 1.909611,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 2.140478,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    },
+    {
+      "wall_seconds": 2.014712,
+      "exit_code": 0,
+      "passed": 13,
+      "unexpected": 0
+    }
+  ],
+  "median_wall_seconds": 1.958889,
+  "min_wall_seconds": 1.834546,
+  "max_wall_seconds": 2.140478,
+  "observed_flakes": 0
+}

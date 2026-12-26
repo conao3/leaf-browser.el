@@ -1,0 +1,28 @@
+leaf-browser.el at 05f536e9920d9ec8d536446feaec3ab2a7231ee4
+Feature and Custom group: leaf-browser
+Constant: leaf-browser-version = "0.0.1"
+Options:
+  leaf-browser-root-dir (directory, package directory)
+  leaf-browser-debugp (boolean, nil)
+  leaf-browser-configuration-files (repeat file, nil uses user-init-file)
+Variable: leaf-browser-httpd-query (nil initially)
+Variable aliases:
+  lbrowser-version -> leaf-browser-version
+  lbrowser-root-dir -> leaf-browser-root-dir
+  lbrowser-debugp -> leaf-browser-debugp
+  lbrowser-httpd-query -> leaf-browser-httpd-query
+Interactive autoloads:
+  (leaf-browser-open) returns URL
+  (leaf-browser-close) ends session
+  (lbrowser-open) -> leaf-browser-open
+  (lbrowser-close) -> leaf-browser-close
+Servlet aliases:
+  (httpd/leaf-browser proc path query request)
+  (httpd/leaf-browser/sources proc path _query request)
+Loopback GET and HEAD:
+  /leaf-browser[?q=literal]
+  /leaf-browser/group/<URL-encoded group>
+  /leaf-browser/{info,loadpath,playground,ajax}
+  /leaf-browser/ajax/status (JSON status and message)
+  /leaf-browser/sources/{main.css,main.js,splash.svg}
+Page routes accept a trailing slash. The release query parameter suppresses debug output.

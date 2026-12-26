@@ -1,0 +1,84 @@
+{
+  "base": "05f536e9920d9ec8d536446feaec3ab2a7231ee4",
+  "scope": "Stage 1 review of all tracked Lisp, ERT tests, 22 SEML files, JS, CSS, SVG, build and hook files, workflow and lockfile. Findings await independent verification.",
+  "count": 12,
+  "findings": [
+    {
+      "id": "S01",
+      "category": "Test coverage",
+      "location": "tests/leaf-browser-test.el:184-197",
+      "evidence": "The literal filter test passes with regexp-quote replaced by identity in the filter. Red.Apple matches both patterns. Add RedXApple as an excluded control for red."
+    },
+    {
+      "id": "S02",
+      "category": "Dead templates",
+      "location": "seml/home.seml:18-26",
+      "evidence": "The import graph reaches 17 of 22 templates. No path reaches .component.seml, .custom-variables-debug.seml, .header-editor.seml, .main-finder.seml or .slideout.seml. Check external template users before removal."
+    },
+    {
+      "id": "S03",
+      "category": "Duplicate markup",
+      "location": "seml/.component.seml:27-73",
+      "evidence": "The inactive file, directory, completion and most free-form branches emit identical textarea markup. The float arm at line 19 spells its selector flaot."
+    },
+    {
+      "id": "S04",
+      "category": "Duplicate logic",
+      "location": "seml/.main-finder.seml:10-13 and seml/.slideout.seml:8-12",
+      "evidence": "Both inactive file pickers expand the same three wildcard patterns over a target directory."
+    },
+    {
+      "id": "S05",
+      "category": "Dead branch",
+      "location": "seml/.head.seml:11",
+      "evidence": "home.seml returns the AJAX paragraph before importing the head. The ajaxp title cannot render."
+    },
+    {
+      "id": "S06",
+      "category": "Duplicate guard",
+      "location": "seml/.footer.seml:4-8",
+      "evidence": "The debug import repeats its enclosing debugp condition without an intervening assignment."
+    },
+    {
+      "id": "S07",
+      "category": "Duplicate guard",
+      "location": "seml/.sidenav-group.seml:6-9",
+      "evidence": "Adjacent homep checks guard merging and filtering. Keep their order if combined."
+    },
+    {
+      "id": "S08",
+      "category": "Duplicate routing",
+      "location": "leaf-browser.el:253-264",
+      "evidence": "Every accepted non-status page request calls leaf-browser--page twice. The first result only tests for status. Preserve the second lookup under the forms binding for declaration-only groups."
+    },
+    {
+      "id": "S09",
+      "category": "Unused bindings",
+      "location": "leaf-browser.el:151-152",
+      "evidence": "No bundled template reads httpd-request or httpd-split-path. Check custom root directories before changing the render context."
+    },
+    {
+      "id": "S10",
+      "category": "Broken link",
+      "location": "leaf-browser.el:110-112,199-208 and seml/.sidenav-group.seml:7-16",
+      "evidence": "The reader accepts (leaf nil) because nil is a symbol. The sidebar links to /leaf-browser/group/nil but routing rejects a nil group even with that declaration bound. Align inclusion and lookup."
+    },
+    {
+      "id": "S11",
+      "category": "Display bug",
+      "location": "seml/.main-info.seml:31",
+      "evidence": "The simple-types container uses sction. It misses the padding from the .section rule in sources/main.css."
+    },
+    {
+      "id": "S12",
+      "category": "Link target",
+      "location": "seml/.main-info.seml:23",
+      "evidence": "The manual link uses _brank, a named target instead of the standard _blank keyword. Repeated clicks can reuse a browsing context."
+    }
+  ],
+  "notes": [
+    "All 13 tests have falsifiable assertions. S01 concerns a single missing negative control. No test purge is justified.",
+    "No redundant wrapper or code-restating comment identified. The HTTP and escaping helpers encode shared behavior. Compatibility aliases and legacy dependency handling serve supported versions.",
+    "No fixed sleeps or victim delays identified. The process waits handle events with time limits. See ci-wins.md for the measured polling cost."
+  ]
+}
