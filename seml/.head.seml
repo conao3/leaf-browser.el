@@ -8,7 +8,6 @@
                          (groupp      (leaf-browser--escape-text lastarg-str))
                          (loadpathp   "loadpath")
                          (infop       "info")
-                         (ajaxp       "ajax")
                          (playgroundp "playground")
                          (t           "leaf-browser"))))
     (link ((rel . "stylesheet") (href . "/leaf-browser/sources/main.css")))))

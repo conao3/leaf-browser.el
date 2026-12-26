@@ -79,7 +79,7 @@ HEADERS is an optional function of the server port returning header lines."
                    (if headers (funcall headers port)
                      (format "Host: 127.0.0.1:%d\r\n" port))))
           (while (and (process-live-p client) (< (float-time) deadline))
-            (accept-process-output nil 0.05))
+            (accept-process-output nil 0.005))
           (should-not (process-live-p client))
           response)
       (when (process-live-p client)
@@ -161,7 +161,8 @@ HEADERS is an optional function of the server port returning header lines."
       (unwind-protect
           (progn
             (with-temp-file file
-              (insert "(leaf dired+ :doc \"Plus <group>\")\n"
+              (insert "(leaf nil)\n"
+                      "(leaf dired+ :doc \"Plus <group>\")\n"
                       "(leaf 樹木 :doc \"UTF-8 <group>\")\n"))
             (leaf-browser-open)
             (let* ((home (decode-coding-string
@@ -172,6 +173,7 @@ HEADERS is an optional function of the server port returning header lines."
                           (leaf-browser-test--request plus-path) 'utf-8))
                    (utf8 (decode-coding-string
                           (leaf-browser-test--request utf8-path) 'utf-8)))
+              (should-not (leaf-browser-test--contains "/leaf-browser/group/nil\"" home))
               (should (leaf-browser-test--contains plus-path home))
               (should (leaf-browser-test--contains utf8-path home))
               (should (string-prefix-p "HTTP/1.1 200" plus))
@@ -181,7 +183,7 @@ HEADERS is an optional function of the server port returning header lines."
         (delete-file file)))))
 
 (ert-deftest leaf-browser-test-groups-filter-as-literal-text ()
-  (should (equal (leaf-browser--filter-groups '(apple Red.Apple cherries) "red.")
+  (should (equal (leaf-browser--filter-groups '(apple Red.Apple RedXApple cherries) "red.")
                  '(Red.Apple)))
   (leaf-browser-test--with-session
     (leaf-browser-open)

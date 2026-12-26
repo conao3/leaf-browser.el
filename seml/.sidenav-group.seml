@@ -4,7 +4,8 @@
                                       (car entry)))
                                   (get group 'custom-group)))))
   (when homep
-    (setq children (delete-dups (append children (mapcar #'cadr leaf-browser--forms)))))
+    (setq children (delete-dups
+                    (append children (delq nil (mapcar #'cadr leaf-browser--forms))))))
   (when homep
     (setq children (leaf-browser--filter-groups children group-filter)))
   (if children

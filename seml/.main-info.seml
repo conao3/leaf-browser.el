@@ -20,7 +20,8 @@
     (p ((class . "caption"))
       "leaf-browser.elではcustom-modeと同様の操作感を提供するように努力しています。"
       "そのため GNU Emacs Lisp Reference Manual 14.4 "
-      (a ((target . "_brank") (href . "https://ayatakesi.github.io/lispref/24.5/elisp.html#Customization-Types"))
+      (a ((target . "_blank") (rel . "noopener noreferrer")
+          (href . "https://ayatakesi.github.io/lispref/24.5/elisp.html#Customization-Types"))
         "Customization Types")
       "より、custom-modeのマニュアルを引用します。日本語翻訳作業を行われた、Ayanokoji Takesi("
       (a ((href . "https://github.com/ayatakesi")) "@ayatakesi")
@@ -28,7 +29,7 @@
     (p ((class . "caption"))
       "Enable leaf-browser-debugp in Emacs to show Custom types on group pages."))
 
-  (div ((id . "simple-types") (class . "sction scrollspy"))
+  (div ((id . "simple-types") (class . "section scrollspy"))
     (h3 nil "Simple Types")
     (p ((class . "caption"))
       "このセクションでは、すべてのシンプルデータ型を説明します。これらのカスタマイズ型のうちのいくつかにたいして、カスタマイズウィジェットはC-M-iまたはM-TABによる、インライン補完を提供します。")
